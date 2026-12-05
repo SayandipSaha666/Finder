@@ -1,0 +1,111 @@
+// Prisma schema for Finder Job Platform Ingestion
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Job sources table - tracks enabled platforms
+model JobSource {
+  id           String   @id @default(uuid())
+  key          String   @unique
+  transport    String   @default("rest_api")
+  enabled      Boolean  @default(false)
+  endpoint     String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  jobs         Job[]
+  discoveryRuns DiscoveryRun[]
+
+  @@map("job_sources")
+}
+
+// Search preferences for filtering jobs
+model SearchPreference {
+  id              String   @id @default(uuid())
+  roles           String[]
+  locations       String[]
+  workModes       String[]
+  employmentTypes String[]
+  experienceLevels String[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("search_preferences")
+}
+
+// Jobs table - stores job listings from platforms
+model Job {
+  id               String   @id @default(uuid())
+  sourceId         String
+  externalId       String?  @map("external_id")
+  sourceJobUrl     String   @map("source_job_url")
+  applicationUrl   String?  @map("application_url")
+  companyName      String   @map("company_name")
+  jobTitle         String   @map("job_title")
+  description      String?  @db.Text
+  location         String?  @db.Text
+  employmentType   String?  @map("employment_type")
+  workMode         String?  @map("work_mode")
+  experienceLevel  String?  @map("experience_level")
+  requiredSkills   String?  @map("required_skills") @db.Text
+  preferredSkills  String?  @map("preferred_skills") @db.Text
+  postedAt         DateTime? @map("posted_at")
+  sourceUpdatedAt  DateTime? @map("source_updated_at")
+  sourceExpiresAt  DateTime? @map("source_expires_at")
+  closingAt        DateTime? @map("closing_at")
+  firstDiscoveredAt DateTime @map("first_discovered_at")
+  lastSeenAt       DateTime @map("last_seen_at")
+  isActive         Boolean  @default(true) @map("is_active")
+  contentHash      String   @map("content_hash")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  source           JobSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  discoveryRuns    DiscoveryRunJob[]
+
+  @@unique([sourceId, externalId])
+  @@unique([sourceId, sourceJobUrl])
+  @@map("jobs")
+}
+
+// Discovery runs table - tracks ingestion runs
+model DiscoveryRun {
+  id               String   @id @default(uuid())
+  sourceId         String?
+  trigger          String   @default("manual") // manual or scheduled
+  status           String   @default("running") // running, success, partial, failed
+  startedAt        DateTime @map("started_at")
+  endedAt          DateTime? @map("ended_at")
+  jobsFound        Int      @map("jobs_found") @default(0)
+  jobsInserted     Int      @map("jobs_inserted") @default(0)
+  jobsUpdated      Int      @map("jobs_updated") @default(0)
+  duplicatesSkipped Int     @map("duplicates_skipped") @default(0)
+  invalidSkipped   Int      @map("invalid_skipped") @default(0)
+  errorSummary     String?  @map("error_summary") @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  source           JobSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  jobs             DiscoveryRunJob[]
+
+  @@map("discovery_runs")
+}
+
+// Join table for discovery runs and jobs
+model DiscoveryRunJob {
+  discoveryRunId String @map("discovery_run_id")
+  jobId          String @map("job_id")
+
+  discoveryRun DiscoveryRun @relation(fields: [discoveryRunId], references: [id], onDelete: Cascade)
+  job          Job          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([discoveryRunId, jobId])
+  @@map("discovery_run_jobs")
+}
