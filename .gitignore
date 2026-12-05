@@ -1,0 +1,8 @@
+.claude/
+.gitnexus/
+graphify-out/
+node_modules/
+.tmp/
+docs/
+dist/
+tests/
