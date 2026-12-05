@@ -1,0 +1,5 @@
+{
+  "greenhouse": [{"id": "examplecorp", "company": "Example Corp"}],
+  "lever": [{"id": "examplestartup", "company": "Example Startup"}],
+  "ashby": [{"id": "exampleai", "company": "Example AI"}]
+}
