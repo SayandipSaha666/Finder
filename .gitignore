@@ -4,5 +4,14 @@ graphify-out/
 node_modules/
 .tmp/
 docs/
+!docs/
+docs/*
+!docs/phase2/
+docs/phase2/*
+!docs/phase2/profile-preferences.plan.md
 dist/
 tests/
+!apps/api/tests/
+apps/api/tests/*
+!apps/api/tests/persistence.test.ts
+!apps/api/tests/profile.test.ts

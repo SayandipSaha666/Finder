@@ -42,10 +42,10 @@ export const jobSchema = z.object({
   experienceLevel: z.string().nullish(),
   requiredSkills: z.string().nullish(),
   preferredSkills: z.string().nullish(),
-  postedAt: z.string().datetime().nullish(),
+  postedAt: z.string().datetime().nullish().transform((value) => value ?? null),
   sourceUpdatedAt: z.string().datetime().nullish(),
   sourceExpiresAt: z.string().datetime().nullish(),
-  closingAt: z.string().datetime().nullish(),
+  closingAt: z.string().datetime().nullish().transform((value) => value ?? null),
 })
 
 // Extract the inferred type

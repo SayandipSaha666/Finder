@@ -3,6 +3,7 @@ import { errorHandler } from './middleware/error-handler.js'
 import { serviceAuth } from './middleware/service-auth.js'
 import { createHealthRoutes } from './routes/health.routes.js'
 import { createConfigRoutes } from './routes/config.routes.js'
+import { createProfileRoutes } from './routes/profile.routes.js'
 import { createDiscoveryRunsRoutes } from './routes/discovery-runs.routes.js'
 import { createIngestionRoutes } from './routes/ingestion.routes.js'
 import { createJobsRoutes } from './routes/jobs.routes.js'
@@ -33,6 +34,10 @@ export const createApp = (dependencies: AppDependencies): Express => {
   const configRouter = express.Router()
   createConfigRoutes(configRouter)
   app.use('/api', configRouter)
+
+  const profileRouter = express.Router()
+  createProfileRoutes(profileRouter)
+  app.use('/api', profileRouter)
 
   // Discovery runs routes
   const discoveryRunsRouter = express.Router()

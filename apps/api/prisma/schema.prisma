@@ -40,6 +40,64 @@ model SearchPreference {
   @@map("search_preferences")
 }
 
+// Single-user profile; existing search_preferences remains untouched.
+model CandidateProfile {
+  id                       String   @id
+  fullName                 String?
+  headline                 String?
+  experienceSummary        String   @default("") @db.Text
+  yearsExperience          Float?
+  preferredLocations       String[]
+  preferredEmploymentTypes String[]
+  workModes                String[]
+  includeKeywords          String[]
+  excludeKeywords          String[]
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  roles         ProfileRole[]
+  skills        ProfileSkill[]
+  organizations ProfileOrganization[]
+
+  @@map("candidate_profiles")
+}
+
+model ProfileRole {
+  id         String @id @default(uuid())
+  profileId  String
+  roleName   String
+  priority   Int
+  createdAt  DateTime @default(now())
+  profile    CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, priority])
+  @@map("profile_roles")
+}
+
+model ProfileSkill {
+  id          String @id @default(uuid())
+  profileId   String
+  skillName   String
+  skillType   String
+  proficiency String?
+  profile     CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@map("profile_skills")
+}
+
+model ProfileOrganization {
+  id               String @id @default(uuid())
+  profileId        String
+  organizationName String
+  priority         Int
+  createdAt        DateTime @default(now())
+  profile          CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, priority])
+  @@map("profile_organizations")
+}
+
 // Jobs table - stores job listings from platforms
 model Job {
   id               String   @id @default(uuid())

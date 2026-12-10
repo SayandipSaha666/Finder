@@ -3,14 +3,14 @@ import request from 'supertest'
 import { createApp } from '../src/app.js'
 
 const database = {
-  health: vi.fn().mockResolvedValue(true),
+  health: vi.fn().mockResolvedValue({ database: true }),
   listJobs: vi.fn().mockResolvedValue({ jobs: [], total: 0 }),
   startRun: vi.fn(),
   finishRun: vi.fn(),
   ingest: vi.fn(),
 }
 
-const app = createApp(database, 'test-service-token')
+const app = createApp({ database, token: 'test-service-token' })
 
 describe('API boundaries', () => {
   it('reports database health', async () => {

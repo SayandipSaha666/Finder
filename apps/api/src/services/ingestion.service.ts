@@ -4,7 +4,7 @@ import { jobSchema, normalizeJobUrl } from '../schema/job.schema.js'
 export { jobSchema, normalizeJobUrl }
 
 // Create content hash for deduplication
-export function createContentHash(job: z.infer<typeof jobSchema>): string {
+export function createContentHash(job: z.input<typeof jobSchema>): string {
   const content = JSON.stringify({
     sourceKey: job.sourceKey,
     externalId: job.externalId,
